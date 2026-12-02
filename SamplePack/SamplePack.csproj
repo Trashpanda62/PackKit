@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SamplePack</AssemblyName>
+    <RootNamespace>SamplePack</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\PackKit\*.cs" Link="PackKit\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

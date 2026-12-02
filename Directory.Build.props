@@ -1,0 +1,39 @@
+<Project>
+  <!-- BALL x PIT mods: BepInEx 6 IL2CPP (be.793), Unity 6000.0.62. Every mod and the TestKit build against the game's interop assemblies. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\BALLxPIT</GameDir>
+    <Core>$(GameDir)\BepInEx\core</Core>
+    <Interop>$(GameDir)\BepInEx\interop</Interop>
+    <NoWarn>CS0618;CS8632;CS0436;CS1701;CS1702</NoWarn>
+    <!-- Release build = shipped DLL (no test hooks). Build with -p:Hooks=1 -o bin\Hooks for the test build. -->
+    <DefineConstants Condition="'$(Hooks)' == '1'">$(DefineConstants);HOOKS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Core)\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(Core)\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(Core)\BepInEx.Unity.Common.dll" Private="false" />
+    <Reference Include="$(Core)\0Harmony.dll" Private="false" />
+    <Reference Include="$(Core)\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(Core)\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(Interop)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(Interop)\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(Interop)\Il2CppSystem.dll" Private="false" />
+    <Reference Include="$(Interop)\Il2CppSystem.Core.dll" Private="false" />
+    <Reference Include="$(Interop)\UnityEngine.*.dll" Private="false" />
+    <Reference Include="$(Interop)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(Interop)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(Interop)\Rewired_Core.dll" Private="false" />
+    <Reference Include="$(Interop)\Sirenix.*.dll" Private="false" />
+    <Reference Include="$(Interop)\Assembly-CSharp-firstpass.dll" Private="false" />
+  </ItemGroup>
+</Project>
