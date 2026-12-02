@@ -276,10 +276,10 @@ namespace PackKit
             }
             KeyMap.Allocate(present, L);
 
-            Content.Balls = Place(balls, 0, d => d.Type, (d, t) => d.Type = t, t => new BallDef { Filler = true, Key = "filler" + t, Name = "Unused", CloneFrom = (int)HeroType.kFreeze, Lvl = new[] { "Unused" }, HitEffects = new StatusEffectType[0], Type = t });
-            Content.Passives = Place(passives, 1, d => d.Type, (d, t) => d.Type = t, t => new PassiveDef { Filler = true, Key = "filler" + t, Name = "Unused", CloneFrom = 11, Lvl = new[] { "Unused", "Unused", "Unused" }, Type = t });
-            Content.Chars = Place(chars, 2, d => d.Type, (d, t) => d.Type = t, t => new CharDef { Filler = true, Key = "filler" + t, Name = "Unused", Type = t });
-            Content.Buildings = Place(blds, 3, d => d.Type, (d, t) => d.Type = t, t => new BuildingDef { Filler = true, Key = "filler" + t, Name = "Unused", CloneFrom = (int)BuildingType.kSchoolhouse, BonusByLvl = new[] { 0, 0, 0 }, Desc = "Unused", Type = t });
+            Content.Balls = Place(balls, 0, d => d.Type, (d, t) => d.Type = t, t => new BallDef { Filler = true, Pack = KeyMap.LegacyNs, Key = "filler" + t, Name = "Unused", CloneFrom = (int)HeroType.kFreeze, Lvl = new[] { "Unused" }, HitEffects = new StatusEffectType[0], Type = t });
+            Content.Passives = Place(passives, 1, d => d.Type, (d, t) => d.Type = t, t => new PassiveDef { Filler = true, Pack = KeyMap.LegacyNs, Key = "filler" + t, Name = "Unused", CloneFrom = 11, Lvl = new[] { "Unused", "Unused", "Unused" }, Type = t });
+            Content.Chars = Place(chars, 2, d => d.Type, (d, t) => d.Type = t, t => new CharDef { Filler = true, Pack = KeyMap.LegacyNs, Key = "filler" + t, Name = "Unused", Type = t });
+            Content.Buildings = Place(blds, 3, d => d.Type, (d, t) => d.Type = t, t => new BuildingDef { Filler = true, Pack = KeyMap.LegacyNs, Key = "filler" + t, Name = "Unused", CloneFrom = (int)BuildingType.kSchoolhouse, BonusByLvl = new[] { 0, 0, 0 }, Desc = "Unused", Type = t });
             L.LogInfo("PackKit content: " + Content.Balls.Length + " ball ids, " + Content.Passives.Length + " passive ids, " + Content.Chars.Length + " character ids, " + Content.Buildings.Length + " building ids.");
         }
 
