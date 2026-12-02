@@ -46,10 +46,42 @@ namespace PackKit
         }
         static string MetadataId(BasePlugin p) { var a = p.GetType().GetCustomAttribute<BepInPlugin>(); return a != null ? a.GUID : p.GetType().FullName; }
 
-        internal static void Add(PassiveDef d) { d.Pack = Ns; d.Asm = typeof(Core).Assembly; _passives.Add(d); }
-        internal static void Add(BallDef d) { d.Pack = Ns; d.Asm = typeof(Core).Assembly; _balls.Add(d); }
-        internal static void Add(BuildingDef d) { d.Pack = Ns; d.Asm = typeof(Core).Assembly; _buildings.Add(d); }
-        internal static void Add(CharDef d) { d.Pack = Ns; d.Asm = typeof(Core).Assembly; _chars.Add(d); }
+        internal static void Add(PassiveDef d)
+        {
+            if (!Valid("passive", d == null ? null : d.Key, d == null ? null : d.Name)) return;
+            d.Lvl = Pad3(d.Lvl, d.Name);
+            d.Pack = Ns; d.Asm = typeof(Core).Assembly; _passives.Add(d);
+        }
+        internal static void Add(BallDef d)
+        {
+            if (!Valid("ball", d == null ? null : d.Key, d == null ? null : d.Name)) return;
+            d.Lvl = Pad3(d.Lvl, d.Name);
+            d.Pack = Ns; d.Asm = typeof(Core).Assembly; _balls.Add(d);
+        }
+        internal static void Add(BuildingDef d)
+        {
+            if (!Valid("building", d == null ? null : d.Key, d == null ? null : d.Name)) return;
+            if (d.BonusByLvl == null || d.BonusByLvl.Length < 3) d.BonusByLvl = new[] { 1, 2, 3 };
+            d.Pack = Ns; d.Asm = typeof(Core).Assembly; _buildings.Add(d);
+        }
+        internal static void Add(CharDef d)
+        {
+            if (!Valid("character", d == null ? null : d.Key, d == null ? null : d.Name)) return;
+            d.Pack = Ns; d.Asm = typeof(Core).Assembly; _chars.Add(d);
+        }
+        static bool Valid(string kind, string key, string name)
+        {
+            bool ok = !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(name);
+            if (ok) foreach (var c in key) if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.')) ok = false;
+            if (!ok && L != null) L.LogError("PackKit: " + PackName + " tried to add a " + kind + " with a missing name or a bad key ('" + key + "', keys use a-z 0-9 and dots only). It is skipped.");
+            return ok;
+        }
+        static string[] Pad3(string[] lv, string name)
+        {
+            var r = new string[3];
+            for (int i = 0; i < 3; i++) r[i] = lv != null && lv.Length > 0 ? (lv[Math.Min(i, lv.Length - 1)] ?? name) : name;
+            return r;
+        }
         internal static void Add(PairDef d) { _pairs.Add(d); }
         /// Declares an older release of this pack that PackKit must migrate from: its plugin id, the data folder under the game profile,
         /// the prefix of its per-slot side file (files are named <prefix>_slot<N>.txt), its old config file name and the first version that runs on PackKit (e.g. 1.2).
