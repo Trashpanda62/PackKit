@@ -14,7 +14,7 @@ namespace PackKit
     /// Every pack DLL carries a copy of this code. Only one copy (the host) runs the shared systems; the others only hand over their content.
     internal static class Core
     {
-        internal const int Major = 1, Minor = 0, Patch = 0;
+        internal const int Major = 1, Minor = 0, Patch = 1;
         internal const int ApiLevel = 1;
         internal static string CoreVersion { get { return Major + "." + Minor + "." + Patch; } }
 
@@ -116,6 +116,7 @@ namespace PackKit
                 ["passives"] = _passives.ToArray(), ["balls"] = _balls.ToArray(), ["buildings"] = _buildings.ToArray(), ["chars"] = _chars.ToArray(),
                 ["pairs"] = _pairs.ToArray(), ["legacy"] = _legacy.ToArray(), ["calc"] = _calc, ["reset"] = _reset,
                 ["host"] = new Action(RunHost),
+                ["sync"] = new Action<Dictionary<string, object>>(SyncGuest),
             };
             lock (_slot)
             {
@@ -192,10 +193,49 @@ namespace PackKit
                 Content.ActivePacks.Clear();
                 BuildContent(accepted);
                 foreach (var o in accepted) { _slot["active:" + (string)o["ns"]] = true; Content.ActivePacks.Add((string)o["ns"]); }
+                Publish(offers);
                 InstallHostPatches();
                 Registry.Ensure();
             }
             catch (Exception e) { Fail("host start", e); }
+        }
+
+        /// Hands the merged tables and id map to every other DLL, so its Content, KeyMap and Held lookups work when it is not the host.
+        /// Older copies have no "sync" entry and are skipped.
+        static void Publish(List<Dictionary<string, object>> offers)
+        {
+            var pub = new Dictionary<string, object>
+            {
+                ["balls"] = AsObjects(Content.Balls), ["passives"] = AsObjects(Content.Passives), ["chars"] = AsObjects(Content.Chars), ["buildings"] = AsObjects(Content.Buildings),
+                ["ids"] = KeyMap.Ids, ["active"] = new List<string>(Content.ActivePacks).ToArray(), ["totals"] = Content.BuildingTotals,
+            };
+            foreach (var o in offers)
+            {
+                object s;
+                if ((string)o["id"] == PluginId || !o.TryGetValue("sync", out s)) continue;
+                try { ((Action<Dictionary<string, object>>)s)(pub); }
+                catch (Exception e) { L.LogError("PackKit: could not share tables with " + o["name"] + ": " + e.Message); }
+            }
+        }
+
+        static object[] AsObjects<T>(T[] a) where T : class { var r = new object[a.Length]; Array.Copy(a, r, a.Length); return r; }
+
+        /// Runs inside a guest DLL.
+        static void SyncGuest(Dictionary<string, object> pub)
+        {
+            Content.Balls = Bag.CopyAll<BallDef>((object[])pub["balls"]);
+            Content.Passives = Bag.CopyAll<PassiveDef>((object[])pub["passives"]);
+            Content.Chars = Bag.CopyAll<CharDef>((object[])pub["chars"]);
+            Content.Buildings = Bag.CopyAll<BuildingDef>((object[])pub["buildings"]);
+            var ids = (Dictionary<string, int>[])pub["ids"];
+            for (int k = 0; k < ids.Length && k < KeyMap.Ids.Length; k++)
+            {
+                KeyMap.Ids[k].Clear();
+                foreach (var kv in ids[k]) KeyMap.Ids[k][kv.Key] = kv.Value;
+            }
+            Content.ActivePacks.Clear();
+            foreach (var ns in (string[])pub["active"]) Content.ActivePacks.Add(ns);
+            Content.BuildingTotals = (Dictionary<int, int>)pub["totals"];
         }
 
         /// Name of an installed pack that is older than the first PackKit release of that pack, or null.

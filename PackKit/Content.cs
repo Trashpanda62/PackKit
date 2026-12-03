@@ -19,7 +19,7 @@ namespace PackKit
         internal static readonly List<Action<UpgradeMgr>> CalcHandlers = new List<Action<UpgradeMgr>>();
         internal static readonly List<Action> ResetHandlers = new List<Action>();
         /// Sum of the level bonuses of built buildings with Kind "custom", by building id. Reset on every town recalculation.
-        internal static readonly Dictionary<int, int> BuildingTotals = new Dictionary<int, int>();
+        internal static Dictionary<int, int> BuildingTotals = new Dictionary<int, int>();
         internal static readonly HashSet<string> ActivePacks = new HashSet<string>();
 
         internal static BallDef BallOf(int type) { int i = type - HeroBase; return i >= 0 && i < Balls.Length ? Balls[i] : null; }
